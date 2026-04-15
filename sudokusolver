@@ -77,7 +77,7 @@ int solve(int grid[SIZE][SIZE]){
 void draw_board(const char *msg) {
     int i, j;
 
-    // Some Designs for nice visuals
+    // Some Designs for nice visuals hehe
     printf("\n  +------------------------------------------+\n");
     printf("  |       Sudoku Solver  -  ICS Project      |\n");
     printf("  +------------------------------------------+\n\n");
@@ -86,10 +86,10 @@ void draw_board(const char *msg) {
     for (i = 0; i < SIZE; i++) {
         printf("  Row: %d    ->  |", i + 1);
         for (j = 0; j < SIZE; j++) {
-            int val = board[i][j];
+            int value = board[i][j];
             /*Whenever value is not 0 we are print that value*/
-            if (val != 0){
-                printf(" %d ", val);
+            if (value != 0){
+                printf(" %d ", value);
             }
             /*Whenever value is 0 we are print that a '.'*/
             else{
@@ -124,24 +124,110 @@ void draw_board(const char *msg) {
     printf("\n");
 }
 
+int input_sudoku(int grid[SIZE][SIZE]) {
+    int i, j, value;  
+
+    /* this is our deccorative part*/
+    printf("\n  +------------------------------------------+\n");
+    printf("  |       Sudoku Solver  -  ICS Project      |\n");
+    printf("  +------------------------------------------+\n\n");
+    
+    printf("  Enter the puzzle row by row.\n");  
+    printf("  Use 0 for empty cells. (space-separated)\n");
+    printf("  Example row: 5 3 0 0 7 0 0 0 0\n\n");
+
+    /*for inputing the values of puzzle*/
+    for (i = 0; i < SIZE; i++) {
+
+        /*this is for seperation of 3*3 blocks*/
+        if (i == 3 || i == 6) {          
+            printf("\n  --- (next 3x3 block) ---\n");
+        }
+        printf("  Row %d: ", i + 1);  
+        /*for input the rows*/
+        for (j = 0; j < SIZE; j++) {
+            while (1) {  /*this is for infinite loop like this always execute*/
+                /*to check whether the input iss number or character*/
+                if (scanf("%d", &value) != 1) {     
+                    while (getchar() != '\n');    
+                    printf("  Invalueid! Enter digits 0-9 only.\n");
+                    printf("  Row %d: ", i + 1);
+                    j = -1;        
+                    continue;
+                }
+                /* number must be in b/w 1 to 9*/
+                if (value < 0 || value > 9) {
+                    printf("  Invalueid! Only 0-9 allowed. Re-enter Row %d: ", i + 1);
+                    j = -1;         
+                    continue;
+                }
+                break;
+            }
+            grid[i][j] = value;
+        }
+    }
+
+    /*here we check if the puzzle is right like there is no conflicts */
+    for (i = 0; i < SIZE; i++) {
+        for (j = 0; j < SIZE; j++) {
+            if (grid[i][j] != 0) {
+                int temp = grid[i][j];
+                /*temporarily its values change to zero*/
+                grid[i][j] = 0;
+                /*call the check function*/
+                int safe = check(grid, i, j, temp);
+                /*restore the values*/
+                grid[i][j] = temp;
+                /*if there is error its shows error*/
+                if (!safe) {
+                    printf("\n  ERROR: Conflict at Row %d, Col %d (values %d).\n", i+1, j+1, temp);
+                    printf("  Please re-enter the puzzle.\n\n");
+                    return 0; /*if there is any error it means failure*/
+                }
+            }
+        }
+    }
+
+    return 1; /*puzzle is valid*/
+}
+
 int main() {
     int i, j;
     char choice;
 
-    // Our Hardcoded Sudoku
-    int puzzle[SIZE][SIZE] = {
-        {5,3,0, 0,7,0, 0,0,0},
-        {6,0,0, 1,9,5, 0,0,0},
-        {0,9,8, 0,0,0, 0,6,0},
-        {8,0,0, 0,6,0, 0,0,3},
-        {4,0,0, 8,0,3, 0,0,1},
-        {7,0,0, 0,2,0, 0,0,6},
-        {0,6,0, 0,0,0, 2,8,0},
-        {0,0,0, 4,1,9, 0,0,5},
-        {0,0,0, 0,8,0, 0,7,9}
-    };
+    int puzzle[SIZE][SIZE];
 
-    // Assigning our hardcoded sudoku to our original and solved puzzle
+    
+    printf("\n  Choose puzzle input method:\n");
+    printf("  (1) Enter my own puzzle\n");
+    printf("  (2) Use built-in example puzzle\n");
+    printf("  Choice (1 or 2): ");
+    scanf(" %c", &choice);
+
+    if (choice == '1') {        
+        while (!input_sudoku(puzzle));
+    } 
+    else {        
+        int example[SIZE][SIZE] = {
+            {5,3,0, 0,7,0, 0,0,0},
+            {6,0,0, 1,9,5, 0,0,0},
+            {0,9,8, 0,0,0, 0,6,0},
+            {8,0,0, 0,6,0, 0,0,3},
+            {4,0,0, 8,0,3, 0,0,1},
+            {7,0,0, 0,2,0, 0,0,6},
+            {0,6,0, 0,0,0, 2,8,0},
+            {0,0,0, 4,1,9, 0,0,5},
+            {0,0,0, 0,8,0, 0,7,9}
+        };
+        
+        for (i = 0; i < SIZE; i++){
+            for (j = 0; j < SIZE; j++){
+                puzzle[i][j] = example[i][j];
+            }
+        }
+    }
+
+    // Assigning our entered/hardcoded sudoku to our original and solved puzzle
     for (i = 0; i < SIZE; i++)
         for (j = 0; j < SIZE; j++) {
             board[i][j]    = puzzle[i][j];
