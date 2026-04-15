@@ -1,0 +1,182 @@
+// This is our ICS Project
+// Sudoku-Solver
+
+#include <stdio.h>
+#include <string.h>
+
+#define SIZE 9                 /*Size of complete sudoku i.e. 9x9*/
+
+int board[SIZE][SIZE];         /*This the original puzzle*/
+int solution[SIZE][SIZE];      /*This will be the solved puzzle*/
+
+
+// We are checking whether the number is safe to be filled at that position by using loops
+
+int check(int grid[SIZE][SIZE], int row, int col, int num) {
+
+    // Checking safety in that row and column
+    int i, j;
+    for (i = 0; i < SIZE; i++){
+        if (grid[row][i] == num || grid[i][col] == num){
+            return 0;     /*Exiting check function and returning 0 to if in solve function*/
+        }
+    }
+
+    // Checking safety in 3x3 box
+    int box_r = (row / 3) * 3, box_c = (col / 3) * 3;
+
+    for (i = 0; i < 3; i++){
+        for (j = 0; j < 3; j++){
+            if (grid[box_r + i][box_c + j] == num){
+                return 0; /*Exiting check function and returning 0 to if in solve function*/
+            }
+        }
+    }
+
+    return 1;  /*Number num is safe to be putted at that position hence returning 1 to if in solve function*/
+}
+
+
+// We are now solving the puzzle here by Backtracking using concept of Recursion
+int solve(int grid[SIZE][SIZE]){
+    int i, j;
+    for (i = 0; i < SIZE; i++){
+        for (j = 0; j < SIZE; j++){
+            // Checking whether that position is empty or not to proceed forward
+            if (grid[i][j] == 0) {
+                int n;
+                // Putting all values from 1 to 9 in the puzzle
+                for (n = 1; n <= 9; n++) {
+                    // Checking whether n is safe to be putted at that position using check function
+                    if (check(grid, i, j, n)){
+                        // If n is safe to put then we assign it to that position
+                        grid[i][j] = n;
+                        /*Getting into the Recursion for solving next empty position and if puzzle is successfully
+                        solved then it returns 1 to the if statement and then it eventually trigers the code inside if and 
+                        completes the solve function called in main*/ 
+                        if (solve(grid)){
+                            return 1;
+                        }
+                        /*If the above if statement receives 0 it means we have filled some wrong value 
+                        and then it regain its previous value i.e. 0 */
+                        grid[i][j] = 0;
+                    }
+                }
+                return 0;  /*Returns 0 to solve function in above if statement during recursion when 
+                           every value of n backfires eventually leading to a Backtrack*/
+            }
+        }
+    }
+    return 1;  /*All for loop has finished and all the empty positions are now filled which means our puzzle is solved 
+                hence it returns 1 to if statement get true and then its inner code passes 1  which marks that our solve 
+                function is now completed*/
+}
+
+
+// We are just print the initial unsolved sudoku and solved sudoku after salving it whenever it is called 
+void draw_board(const char *msg) {
+    int i, j;
+
+    // Some Designs for nice visuals
+    printf("\n  +------------------------------------------+\n");
+    printf("  |       Sudoku Solver  -  ICS Project      |\n");
+    printf("  +------------------------------------------+\n\n");
+    printf("         Col:  1   2   3   4   5   6   7   8   9\n");
+    printf("              +---+---+---+---+---+---+---+---+---+\n");
+    for (i = 0; i < SIZE; i++) {
+        printf("  Row: %d    ->  |", i + 1);
+        for (j = 0; j < SIZE; j++) {
+            int val = board[i][j];
+            /*Whenever value is not 0 we are print that value*/
+            if (val != 0){
+                printf(" %d ", val);
+            }
+            /*Whenever value is 0 we are print that a '.'*/
+            else{
+                printf(" . ");
+            }
+
+            /*Putting '|' for seperation of 3x3 box after every 3 columns*/
+            if ((j + 1) % 3 == 0){
+                printf("|");
+            }
+            /*Putting ' ' for maintaining spaces in between columns*/
+            else{
+                printf(" ");
+            }
+        }
+        /*Changing row*/
+        printf("\n");
+
+        /*Printing a separation line after every 3 rows*/
+        if ((i + 1) % 3 == 0){
+            printf("              +---+---+---+---+---+---+---+---+---+\n");
+        }
+        /*Printing additional spacing line for maintaing space in between rows*/
+        else{
+            printf("              +   +   +   +   +   +   +   +   +   +\n");
+        }
+    }
+    /*Printing message after completing printing of the puzzle*/
+    
+    printf("\n>> %s\n", msg);
+
+    printf("\n");
+}
+
+int main() {
+    int i, j;
+    char choice;
+
+    // Our Hardcoded Sudoku
+    int puzzle[SIZE][SIZE] = {
+        {5,3,0, 0,7,0, 0,0,0},
+        {6,0,0, 1,9,5, 0,0,0},
+        {0,9,8, 0,0,0, 0,6,0},
+        {8,0,0, 0,6,0, 0,0,3},
+        {4,0,0, 8,0,3, 0,0,1},
+        {7,0,0, 0,2,0, 0,0,6},
+        {0,6,0, 0,0,0, 2,8,0},
+        {0,0,0, 4,1,9, 0,0,5},
+        {0,0,0, 0,8,0, 0,7,9}
+    };
+
+    // Assigning our hardcoded sudoku to our original and solved puzzle
+    for (i = 0; i < SIZE; i++)
+        for (j = 0; j < SIZE; j++) {
+            board[i][j]    = puzzle[i][j];
+            solution[i][j] = puzzle[i][j];
+        }
+
+    // Printing our empty original sudoku
+    draw_board("Do you want to solve this Sudoku?");
+
+    // Taking input from user whether he wants to solve it or not
+    printf("Solve this puzzle? (y/n): ");
+    scanf(" %c", &choice);
+
+    // If user wants to solve the sudoku
+    if (choice == 'y') {
+        printf("\nSolving..........\n");
+
+        // Solving the Sudoku
+        solve(solution);
+
+        // Assigning the solved sudoku in original puzzle
+        for (i = 0; i < SIZE; i++){
+            for (j = 0; j < SIZE; j++){
+                board[i][j] = solution[i][j];
+            }
+        }
+
+        // Printing the solved Sudoku
+        draw_board("SOLVED!");
+    }
+    
+    // Exiting the program if user don't want to solve the sudoku
+    else {
+        printf("\nOkay! Exiting without solving.........\n\n");
+    }
+
+    return 0;
+}
