@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <time.h>
 
 #define SIZE 9                 /*Size of complete sudoku i.e. 9x9*/
 
@@ -190,7 +192,100 @@ int input_sudoku(int grid[SIZE][SIZE]) {
 
     return 1; /*puzzle is valid*/
 }
-
+int prob[9][9]={0};
+//generates fully solved valid sudoku grid in prob using randomness generated in random function.and random function is the one who calls this gen function.
+//this function is almost copy of solve function so comments for this are as same as solve function i have just made few changes to use randomness in our purpose.
+int gen(int arr[]){
+    int i, j;
+    for (i = 0; i < SIZE; i++){
+        for (j = 0; j < SIZE; j++){
+            // Checking whether that position is empty or not to proceed forward
+            if (prob[i][j] == 0) {
+                int n;
+                // Putting all values from 1 to 9 in the puzzle
+                for (n = 1; n <= 9; n++) {
+                    // Checking whether n is safe to be putted at that position using check function
+                    int a= (n+arr[9*i+j])%10;
+                    if(n+arr[9*i+j]>9){
+                        a++;
+                    }
+                    if (check(prob, i, j, a)){
+                        // If n is safe to put then we assign it to that position
+                        prob[i][j] = a;
+                        /*Getting into the Recursion for solving next empty position and if puzzle is successfully
+                        solved then it returns 1 to the if statement and then it eventually trigers the code inside if and 
+                        completes the solve function called in main*/ 
+                        if (gen(arr)){
+                            return 1;
+                        }
+                        /*If the above if statement receives 0 it means we have filled some wrong value 
+                        and then it regain its previous value i.e. 0 */
+                        prob[i][j] = 0;
+                    }
+                }
+                return 0;  /*Returns 0 to solve function in above if statement during recursion when 
+                           every value of n backfires eventually leading to a Backtrack*/
+            }
+        }
+    }
+    return 1;  /*All for loop has finished and all the empty positions are now filled which means our puzzle is solved 
+                hence it returns 1 to if statement get true and then its inner code passes 1  which marks that our solve 
+                function is now completed*/
+}
+//this random function is the basis for different problems each time. it uses predifined random variable generator functions.
+void random(){
+    unsigned int arr[81];
+    srand(time(NULL));
+    for(int i = 0; i < 81; i++){
+        arr[i] = rand() % 9;
+    }
+    gen(arr);
+}
+int arrr[9][9];
+//this function returns no of possible solutions of arrr array which is globally daclared and assigned values in random1 function
+int no(){
+    for(int i=0;i<9;i++){
+        for(int j=0;j<9;j++){
+            if(arrr[i][j]==0){
+                int count=0;
+                for(int n=1;n<10;n++){
+                    if(check(arrr,i,j,n)){
+                        arrr[i][j]=n;
+                        count+=no();
+                        arrr[i][j]=0;
+                    }
+                }
+                return count;
+            }
+        }
+    }
+    return 1;
+}
+//this function generates unsolved problem from solved prob array
+void random1(int n, int t) {
+    if (t == 0 || n == 0) {
+        return;
+    }
+    int i, j;
+    i = rand() % 9;
+    j = rand() % 9;
+    if (prob[i][j] != 0) {
+        int a = prob[i][j];
+        prob[i][j] = 0;
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                arrr[r][c] = prob[r][c];
+            }
+        }
+        if (no() != 1) {
+            prob[i][j] = a;
+        } else {
+            random1(n - 1, t - 1);
+        }
+    } else {
+        random1(n, t - 1);
+    }
+}
 int main() {
     int i, j;
     char choice;
@@ -207,22 +302,13 @@ int main() {
     if (choice == '1') {        
         while (!input_sudoku(puzzle));
     } 
-    else {        
-        int example[SIZE][SIZE] = {
-            {5,3,0, 0,7,0, 0,0,0},
-            {6,0,0, 1,9,5, 0,0,0},
-            {0,9,8, 0,0,0, 0,6,0},
-            {8,0,0, 0,6,0, 0,0,3},
-            {4,0,0, 8,0,3, 0,0,1},
-            {7,0,0, 0,2,0, 0,0,6},
-            {0,6,0, 0,0,0, 2,8,0},
-            {0,0,0, 4,1,9, 0,0,5},
-            {0,0,0, 0,8,0, 0,7,9}
-        };
+    else {
+        random();//generates fully solved sudoku grid using random variables and stores that in global array named prob with help of gen function
+        random1(50,100);//makes some entries of prob grid '0' simultaneously keeping it uniquely solvable
         
         for (i = 0; i < SIZE; i++){
             for (j = 0; j < SIZE; j++){
-                puzzle[i][j] = example[i][j];
+                puzzle[i][j] = prob[i][j];
             }
         }
     }
