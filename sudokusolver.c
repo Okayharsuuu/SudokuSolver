@@ -285,7 +285,44 @@ void random1(int n, int t) {
     } else {
         random1(n, t - 1);
     }
+} 
+   
+/*This part of he code will tell what is the difficulty of the code like 
+for easy 36 clues, medium 27-35 clues and for hard less than 26*/
+int get_difficulty(int grid[SIZE][SIZE]){
+    int count = 0, i, j;
+    for (i = 0; i < SIZE; i++){
+        for (j = 0; j < SIZE; j++){
+
+            if (grid[i][j] != 0)
+            
+            count++;
+        }
+    }
+    if(count >= 36){ 
+        return 1;                        /* Easy then  36 or more clues */
+    }                               
+    else if(count >= 27) {
+        return 2;                        /* Medium then 27 to 35 clues   */
+    }                                 
+    else {
+        return 3;                        /* Hard then 26 or less clues */
+    }                   
 }
+
+// This gives the difficulty based on the level returned by get_difficulty function
+void print_difficulty(int level) {
+    if (level == 1) {
+        printf("  >> Difficulty Level : Easy\n\n");
+    }
+    else if (level == 2){
+        printf("  >> Difficulty Level : Medium\n\n");
+    }
+    else{
+        printf("  >> Difficulty Level : Hard\n\n");
+    }
+}
+
 int main() {
     int i, j;
     char choice;
@@ -294,17 +331,45 @@ int main() {
 
     
     printf("\n  Choose puzzle input method:\n");
+
     printf("  (1) Enter my own puzzle\n");
+
     printf("  (2) Generate puzzle\n");
     printf("  Choice (1 or 2): ");
+
     scanf(" %c", &choice);
 
     if (choice == '1') {        
         while (!input_sudoku(puzzle));
     } 
     else {
-        random();//generates fully solved sudoku grid using random variables and stores that in global array named prob with help of gen function
-        random1(50,100);//makes some entries of prob grid '0' simultaneously keeping it uniquely solvable
+        char diff_choice;
+
+        int cells_to_remove;
+        printf("\n  Choose difficulty level:\n");
+
+        printf("  (1) Easy\n");
+        printf("  (2) Medium\n");
+        printf("  (3) Hard\n");
+
+        printf("  Choice (1, 2 or 3): ");
+        scanf(" %c", &diff_choice);
+
+
+
+        if (diff_choice == '1'){
+            cells_to_remove = 30;             /* Easy then remove 30 cells */
+        }                            
+        else if (diff_choice == '2'){
+            cells_to_remove = 40;             /* Medium then remove 40 cells */
+        }                                
+        else{
+            cells_to_remove = 50;             /* Hardthen remove 50 cells */
+        }                             
+        random();
+
+        //generates completely solved sudoku grid using random variables and stores in global array named prob with help of gen function
+        random1(cells_to_remove,100);//makes some entries of prob grid '0' simultaneously keeping it uniquely solvable
         
         for (i = 0; i < SIZE; i++){
             for (j = 0; j < SIZE; j++){
@@ -313,7 +378,7 @@ int main() {
         }
     }
 
-    // Assigning our entered/hardcoded sudoku to our original and solved puzzle
+    // Assigning our entered sudoku to our original and solved puzzle
     for (i = 0; i < SIZE; i++)
         for (j = 0; j < SIZE; j++) {
             board[i][j]    = puzzle[i][j];
@@ -321,20 +386,31 @@ int main() {
         }
 
     // Printing our empty original sudoku
+
     draw_board("Do you want to solve this Sudoku?");
+
+    // Detecting and printing the difficulty level of the current puzzle
+
+    int diff_level = get_difficulty(board);
+    print_difficulty(diff_level);
 
     // Taking input from user whether he wants to solve it or not
     printf("Solve this puzzle? (y/n): ");
+
     scanf(" %c", &choice);
 
-    // If user wants to solve the sudoku
+    // If user wants to solve
+
     if (choice == 'y') {
         printf("\nSolving..........\n");
 
-        // Solving the Sudoku
+        // Printing the difficulty level while solving
+        print_difficulty(diff_level);
+
+        // Solving Sudoku
         solve(solution);
 
-        // Assigning the solved sudoku in original puzzle
+        // Assigning solved sudoku in original soduku
         for (i = 0; i < SIZE; i++){
             for (j = 0; j < SIZE; j++){
                 board[i][j] = solution[i][j];
@@ -342,12 +418,12 @@ int main() {
         }
 
         // Printing the solved Sudoku
-        draw_board("SOLVED!");
+        draw_board("SOLVED");
     }
     
     // Exiting the program if user don't want to solve the sudoku
     else {
-        printf("\nOkay! Exiting without solving.........\n\n");
+        printf("\nExiting without solving.........\n\n");
     }
 
     return 0;
