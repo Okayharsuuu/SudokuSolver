@@ -295,7 +295,7 @@ int main() {
     
     printf("\n  Choose puzzle input method:\n");
     printf("  (1) Enter my own puzzle\n");
-    printf("  (2) Use built-in example puzzle\n");
+    printf("  (2) Generate puzzle\n");
     printf("  Choice (1 or 2): ");
     scanf(" %c", &choice);
 
