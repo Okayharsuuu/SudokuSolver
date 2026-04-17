@@ -10,6 +10,7 @@
 
 int board[SIZE][SIZE];         /*This the original puzzle*/
 int solution[SIZE][SIZE];      /*This will be the solved puzzle*/
+int original[SIZE][SIZE];      /*Stores the initial clue cells so they stay locked during manual play */
 
 
 // We are checking whether the number is safe to be filled at that position by using loops
@@ -323,6 +324,79 @@ void print_difficulty(int level) {
     }
 }
 
+/* Solving manually the sudoku
+   this mode lets the user fill in cells one by one.
+   Uses original sudoku to block clue cells from being changed.
+   Uses check() to detect conflicts before placing a number.
+   Uses solution sudoku to detect when the puzzle is fully and correctly solved.*/
+void play_manually(){
+    int row, col, val;
+
+    while (1){
+        draw_board("Manual mode  |  Enter: row col number  |  Enter 0 0 0 to go back");
+        printf("  Enter Row  Col  Number  (e.g. 3 5 7)  [0 0 0 = back]: ");
+
+        /*taking inputs of row ,column and value*/
+        if (scanf("%d %d %d", &row, &col, &val) != 3){
+            while (getchar() != '\n'); /*clearing garbage due to bad(invalid) input*/
+            printf("  Invalid input! Please enter three numbers.\n");
+            continue;
+        }
+
+        /* Exit manual mode and go back */
+        if (row == 0 && col == 0 && val == 0){
+            return;
+        }
+
+        row--; col--;  /* Convertion from 1 indexing to 0 indexing*/
+
+        /* checking if row column and value input are in allowed range(1-9) */
+        if (row < 0 || row >= SIZE || col < 0 || col >= SIZE || val < 1 || val > 9){
+            printf("  ERROR: Row/Col must be 1-9 and number must be 1-9.\n");
+            continue;
+        }
+
+        /* ensuring the user doesnt change a given clue cell which is already fixed */
+        if (original[row][col] != 0){
+            printf("  ERROR: That cell is a given clue and cannot be changed.\n");
+            continue;
+        }
+
+        /* using check() function to identify any conflicts . We use a temp variable to temporarily clear 
+        the cell otherwise the check() function will detect the same value as a conflict then if the
+        conflict is there showing user that there is error and asking for another valid input*/
+        int temp = board[row][col];
+        board[row][col] = 0;
+        if (!check(board, row, col, val)){
+            board[row][col] = temp; /* Restore value  before  showing  the error */
+            printf("  ERROR: %d conflicts with another cell in row/col/box!\n", val);
+            continue;
+        }
+
+        /* No conflict detected thn place the number */
+        board[row][col] = val;
+
+        /* to check win comapre every cell to solution[] */
+        int solved = 1, i, j;
+        for (i = 0; i < SIZE && solved; i++){
+            for (j = 0; j < SIZE && solved; j++){
+                if (board[i][j] != solution[i][j]){
+                    solved = 0;
+                }
+            }
+        }
+
+        if (solved){
+            draw_board("** YAY BALLE BALLE YOU SOLVED IT!!! CONGRATULATIONS!! **");
+            printf("  Amazing! You solved the puzzle! You are as smart as me....Hehe...\n\n");
+            printf("  Press Enter to continue...");
+            getchar();
+            getchar();
+            return;
+        }
+    }
+}
+
 int main() {
     int i, j;
     char choice;
@@ -383,11 +457,16 @@ int main() {
         for (j = 0; j < SIZE; j++) {
             board[i][j]    = puzzle[i][j];
             solution[i][j] = puzzle[i][j];
+            original[i][j] = puzzle[i][j]; /*lock the clue cells */
         }
 
-    // Printing our empty original sudoku
+    /* finding  the full solution beforehand so manual play can
+       compare the board against it to detect a win */
+    solve(solution);
 
-    draw_board("Do you want to solve this Sudoku?");
+    //Printing our empty original sudoku
+
+    draw_board("How would you like to solve this Sudoku?");
 
     // Detecting and printing the difficulty level of the current puzzle
 
@@ -395,20 +474,24 @@ int main() {
     print_difficulty(diff_level);
 
     // Taking input from user whether he wants to solve it or not
-    printf("Solve this puzzle? (y/n): ");
+    printf("  (1) Solve it manually\n");
+    printf("  (2) Auto-solve\n");
+    printf("  (n) Exit without solving\n");
+    printf("  Choose(1,2,n): ");
 
     scanf(" %c", &choice);
 
-    // If user wants to solve
+    //User wants to solve sudoku manually
+    if (choice == '1') {
+        play_manually();
+    }
 
-    if (choice == 'y') {
+    //If user wants to do auto-solve
+    else if (choice == '2') {
         printf("\nSolving..........\n");
 
         // Printing the difficulty level while solving
         print_difficulty(diff_level);
-
-        // Solving Sudoku
-        solve(solution);
 
         // Assigning solved sudoku in original soduku
         for (i = 0; i < SIZE; i++){
