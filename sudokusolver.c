@@ -20,10 +20,10 @@ int original[SIZE][SIZE];      /*Stores the initial clue cells so they stay lock
 // sky_blue \033[1;36m
 
 // We are checking whether the number is safe to be filled at that position by using loops
-
+//check func = checks if a num already present in row col or box . if alr present it tells the num entered is wrong.
 int check(int grid[SIZE][SIZE], int row, int col, int num) {
 
-    // Checking safety in that row and column
+    // Checking in that row and column
     int i, j;
     for (i = 0; i < SIZE; i++){
         if (grid[row][i] == num || grid[i][col] == num){
@@ -31,7 +31,7 @@ int check(int grid[SIZE][SIZE], int row, int col, int num) {
         }
     }
 
-    // Checking safety in 3x3 box
+    // Checking in 3x3 box
     int box_r = (row / 3) * 3, box_c = (col / 3) * 3;
 
     for (i = 0; i < 3; i++){
