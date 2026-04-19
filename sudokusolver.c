@@ -88,8 +88,8 @@ void draw_board(const char *msg) {
 
     // Some Designs for nice visuals hehe
     printf("\n  \033[1;34m+------------------------------------------+\033[0m\n");
-    printf("  |       Sudoku Solver  -  ICS Project      |\n");
-    printf("  +------------------------------------------+\n\n");
+    printf("  \033[1;34m|       Sudoku Solver  -  ICS Project      |\033[0m\n");
+    printf("  \033[1;34m+------------------------------------------+\033[0m\n\n");
     printf("         Col:  1   2   3   4   5   6   7   8   9\n");
     printf("              +---+---+---+---+---+---+---+---+---+\n");
     for (i = 0; i < SIZE; i++) {
@@ -137,9 +137,9 @@ int input_sudoku(int grid[SIZE][SIZE]) {
     int i, j, value;  
 
     /* this is our deccorative part*/
-    printf("\n  +------------------------------------------+\n");
-    printf("  |       Sudoku Solver  -  ICS Project      |\n");
-    printf("  +------------------------------------------+\n\n");
+    printf("\n  \033[1;34m+------------------------------------------+\033[0m\n");
+    printf("  \033[1;34m|       Sudoku Solver  -  ICS Project      |\033[0m\n");
+    printf("  \033[1;34m+------------------------------------------+\033[0m\n\n");
     
     printf("  Enter the puzzle row by row.\n");  
     printf("  Use 0 for empty cells. (space-separated)\n");
