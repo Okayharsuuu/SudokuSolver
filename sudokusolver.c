@@ -12,6 +12,12 @@ int board[SIZE][SIZE];         /*This the original puzzle*/
 int solution[SIZE][SIZE];      /*This will be the solved puzzle*/
 int original[SIZE][SIZE];      /*Stores the initial clue cells so they stay locked during manual play */
 
+// Red	    \033[1;31m
+// Green	\033[1;32m
+// Yellow	\033[1;33m
+// Blue	    \033[1;34m
+// Violet   \033[1;35m
+// sky_blue \033[1;36m
 
 // We are checking whether the number is safe to be filled at that position by using loops
 
@@ -81,7 +87,7 @@ void draw_board(const char *msg) {
     int i, j;
 
     // Some Designs for nice visuals hehe
-    printf("\n  +------------------------------------------+\n");
+    printf("\n  \033[1;34m+------------------------------------------+\033[0m\n");
     printf("  |       Sudoku Solver  -  ICS Project      |\n");
     printf("  +------------------------------------------+\n\n");
     printf("         Col:  1   2   3   4   5   6   7   8   9\n");
