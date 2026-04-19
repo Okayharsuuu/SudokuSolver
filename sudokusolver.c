@@ -12,18 +12,22 @@ int board[SIZE][SIZE];         /*This the original puzzle*/
 int solution[SIZE][SIZE];      /*This will be the solved puzzle*/
 int original[SIZE][SIZE];      /*Stores the initial clue cells so they stay locked during manual play */
 
-// Red	    \033[1;31m
-// Green	\033[1;32m
-// Yellow	\033[1;33m
-// Blue	    \033[1;34m
-// Violet   \033[1;35m
-// sky_blue \033[1;36m
+/* define macros for colour type */
+#define RESET   "\033[0m"
+#define BOLD    "\033[1m"
+#define RED     "\033[1;31m"
+#define GREEN   "\033[1;32m"
+#define YELLOW  "\033[1;33m"
+#define BLUE    "\033[1;34m"
+#define VIOLET  "\033[1;35m"
+#define CYAN    "\033[1;36m"
+#define WHITE   "\033[1;37m"
 
 // We are checking whether the number is safe to be filled at that position by using loops
-//check func = checks if a num already present in row col or box . if alr present it tells the num entered is wrong.
+
 int check(int grid[SIZE][SIZE], int row, int col, int num) {
 
-    // Checking in that row and column
+    // Checking safety in that row and column
     int i, j;
     for (i = 0; i < SIZE; i++){
         if (grid[row][i] == num || grid[i][col] == num){
@@ -31,7 +35,7 @@ int check(int grid[SIZE][SIZE], int row, int col, int num) {
         }
     }
 
-    // Checking in 3x3 box
+    // Checking safety in 3x3 box
     int box_r = (row / 3) * 3, box_c = (col / 3) * 3;
 
     for (i = 0; i < 3; i++){
@@ -87,31 +91,37 @@ void draw_board(const char *msg) {
     int i, j;
 
     // Some Designs for nice visuals hehe
-    printf("\n  \033[1;34m+------------------------------------------+\033[0m\n");
-    printf("  \033[1;34m|       Sudoku Solver  -  ICS Project      |\033[0m\n");
-    printf("  \033[1;34m+------------------------------------------+\033[0m\n\n");
-    printf("         Col:  1   2   3   4   5   6   7   8   9\n");
-    printf("              +---+---+---+---+---+---+---+---+---+\n");
+    /* suduko ke title CYAN colour se print krwa rhe h  */
+    printf("\n  " CYAN "+------------------------------------------+" RESET "\n");
+    printf("  " CYAN "|       Sudoku Solver  -  ICS Project      |" RESET "\n");
+    printf("  " CYAN "+------------------------------------------+" RESET "\n\n");
+    printf(BOLD "         Col:     1   2   3   4   5   6   7   8   9\n" RESET);
+    printf(BOLD "                +---+---+---+---+---+---+---+---+---+\n" RESET);
     for (i = 0; i < SIZE; i++) {
-        printf("  Row: %d    ->  |", i + 1);
+        printf(BOLD "  Row: %d    ->  |" RESET, i + 1);
         for (j = 0; j < SIZE; j++) {
             int value = board[i][j];
-            /*Whenever value is not 0 we are print that value*/
-            if (value != 0){
-                printf(" %d ", value);
+
+            /* isme agr orignal suduko me nonzero numbers h vo white colour me print honge joki not changeable h  */
+            if (original[i][j] != 0){
+                printf(WHITE " %d " RESET, value);
             }
-            /*Whenever value is 0 we are print that a '.'*/
+            /* isme jo value agr nonzero h to value green colour me print hoga  */
+            else if (value != 0){
+                printf(GREEN " %d " RESET, value);
+            }
+            /* isme agr uper 2 condition ke alwaa kuch or number h(like zero ) to blue colour me print hoga */
             else{
-                printf(" . ");
+                printf(BLUE " . " RESET);
             }
 
             /*Putting '|' for seperation of 3x3 box after every 3 columns*/
             if ((j + 1) % 3 == 0){
-                printf("|");
+                printf(BOLD "|" RESET);
             }
             /*Putting ' ' for maintaining spaces in between columns*/
             else{
-                printf(" ");
+                printf(":");
             }
         }
         /*Changing row*/
@@ -119,16 +129,18 @@ void draw_board(const char *msg) {
 
         /*Printing a separation line after every 3 rows*/
         if ((i + 1) % 3 == 0){
-            printf("              +---+---+---+---+---+---+---+---+---+\n");
+            printf(BOLD "                +---+---+---+---+---+---+---+---+---+\n" RESET);
         }
         /*Printing additional spacing line for maintaing space in between rows*/
         else{
-            printf("              +   +   +   +   +   +   +   +   +   +\n");
+            printf("                .....................................\n");
         }
     }
     /*Printing message after completing printing of the puzzle*/
-    
-    printf("\n>> %s\n", msg);
+
+    /*  barbar barbar yellow colour na btaana pade isliye 
+        yaha draw _board ki help se string  ko hi yellow colour de diya h */
+    printf("\n" YELLOW ">> %s" RESET "\n", msg);
 
     printf("\n");
 }
@@ -137,9 +149,10 @@ int input_sudoku(int grid[SIZE][SIZE]) {
     int i, j, value;  
 
     /* this is our deccorative part*/
-    printf("\n  \033[1;34m+------------------------------------------+\033[0m\n");
-    printf("  \033[1;34m|       Sudoku Solver  -  ICS Project      |\033[0m\n");
-    printf("  \033[1;34m+------------------------------------------+\033[0m\n\n");
+    /* same phele ki tarah title ko cyan colour diya h */
+    printf("\n  " CYAN "+------------------------------------------+" RESET "\n");
+    printf("  " CYAN "|       Sudoku Solver  -  ICS Project      |" RESET "\n");
+    printf("  " CYAN "+------------------------------------------+" RESET "\n\n");
     
     printf("  Enter the puzzle row by row.\n");  
     printf("  Use 0 for empty cells. (space-separated)\n");
@@ -159,14 +172,16 @@ int input_sudoku(int grid[SIZE][SIZE]) {
                 /*to check whether the input iss number or character*/
                 if (scanf("%d", &value) != 1) {     
                     while (getchar() != '\n');    
-                    printf("  Invalueid! Enter digits 0-9 only.\n");
+                    /* agr koi error aata h to vo red colour me ye statement print krega taki user dekh kr hi samjh jaye */
+                    printf(RED "  Invalueid! Enter digits 0-9 only.\n" RESET);
                     printf("  Row %d: ", i + 1);
                     j = -1;        
                     continue;
                 }
                 /* number must be in b/w 1 to 9*/
                 if (value < 0 || value > 9) {
-                    printf("  Invalueid! Only 0-9 allowed. Re-enter Row %d: ", i + 1);
+                    /* agr user is range ke alawa kuch type krta h to red colour me error btaayega  */
+                    printf(RED "  Invalueid! Only 0-9 allowed. Re-enter Row %d: " RESET, i + 1);
                     j = -1;         
                     continue;
                 }
@@ -189,7 +204,8 @@ int input_sudoku(int grid[SIZE][SIZE]) {
                 grid[i][j] = temp;
                 /*if there is error its shows error*/
                 if (!safe) {
-                    printf("\n  ERROR: Conflict at Row %d, Col %d (values %d).\n", i+1, j+1, temp);
+                    /* agr user ne 3 num galat daale to red colour me error btaayega */
+                    printf(RED "\n  ERROR: Conflict at Row %d, Col %d (values %d).\n" RESET, i+1, j+1, temp);
                     printf("  Please re-enter the puzzle.\n\n");
                     return 0; /*if there is any error it means failure*/
                 }
@@ -319,14 +335,15 @@ int get_difficulty(int grid[SIZE][SIZE]){
 
 // This gives the difficulty based on the level returned by get_difficulty function
 void print_difficulty(int level) {
+    /* yaha pr difficulty level easy green colour me , medium yellow colour me and hard red colour me print hoga.... */
     if (level == 1) {
-        printf("  >> Difficulty Level : Easy\n\n");
+        printf("  >> Difficulty Level : " GREEN "Easy" RESET "\n\n");
     }
     else if (level == 2){
-        printf("  >> Difficulty Level : Medium\n\n");
+        printf("  >> Difficulty Level : " YELLOW "Medium" RESET "\n\n");
     }
     else{
-        printf("  >> Difficulty Level : Hard\n\n");
+        printf("  >> Difficulty Level : " RED "Hard" RESET "\n\n");
     }
 }
 
@@ -339,13 +356,14 @@ void play_manually(){
     int row, col, val;
 
     while (1){
-        draw_board("Manual mode  |  Enter: row col number  |  Enter 0 0 0 to go back");
+        draw_board("Manual mode  |  Enter: row col number  |  Enter 0 0 0 to Exit");
         printf("  Enter Row  Col  Number  (e.g. 3 5 7)  [0 0 0 = back]: ");
 
         /*taking inputs of row ,column and value*/
         if (scanf("%d %d %d", &row, &col, &val) != 3){
             while (getchar() != '\n'); /*clearing garbage due to bad(invalid) input*/
-            printf("  Invalid input! Please enter three numbers.\n");
+            /* agr user ne 3 number enter nhi kiye to red colour me invalid btaayega... */
+            printf(RED "  Invalid input! Please enter three numbers.\n" RESET);
             continue;
         }
 
@@ -358,13 +376,15 @@ void play_manually(){
 
         /* checking if row column and value input are in allowed range(1-9) */
         if (row < 0 || row >= SIZE || col < 0 || col >= SIZE || val < 1 || val > 9){
-            printf("  ERROR: Row/Col must be 1-9 and number must be 1-9.\n");
+            /* agr user ne is range kr alawa kuch type kiya to error btaayega */
+            printf(RED "  ERROR: Row/Col must be 1-9 and number must be 1-9.\n" RESET);
             continue;
         }
 
         /* ensuring the user doesnt change a given clue cell which is already fixed */
         if (original[row][col] != 0){
-            printf("  ERROR: That cell is a given clue and cannot be changed.\n");
+            /* jo phele se fix agr user usse change krne ki try krega red colour me error btaayega */
+            printf(RED "  ERROR: That cell is a given clue and cannot be changed.\n" RESET);
             continue;
         }
 
@@ -375,7 +395,8 @@ void play_manually(){
         board[row][col] = 0;
         if (!check(board, row, col, val)){
             board[row][col] = temp; /* Restore value  before  showing  the error */
-            printf("  ERROR: %d conflicts with another cell in row/col/box!\n", val);
+            /* agr user ne blank box me galat word bahar to red colour me error btayega */
+            printf(RED "  ERROR: %d conflicts with another cell in row/col/box!\n" RESET, val);
             continue;
         }
 
@@ -393,8 +414,9 @@ void play_manually(){
         }
 
         if (solved){
-            draw_board("** YAY BALLE BALLE YOU SOLVED IT!!! CONGRATULATIONS!! **");
-            printf("  Amazing! You solved the puzzle! You are as smart as me....Hehe...\n\n");
+            draw_board("** YAY BALLE BALLE YOU SOLVED IT!!! CONGRATULATIONS!!! **");
+            /*complete ho jaye tab ye green colour me ye print krega */
+            printf(GREEN "  Amazing! You solved the puzzle! You are as smart as me....Hehe...\n\n" RESET);
             printf("  Press Enter to continue...");
             getchar();
             getchar();
@@ -406,18 +428,33 @@ void play_manually(){
 int main() {
     int i, j;
     char choice;
+    int count_in=0;
+    
 
     int puzzle[SIZE][SIZE];
 
-    
+    /* phele ki tarah same cyan colour me title print krwaya */
+    printf("\n  " CYAN "+------------------------------------------+" RESET "\n");
+    printf("  " CYAN "|       Sudoku Solver  -  ICS Project      |" RESET "\n");
+    printf("  " CYAN "+------------------------------------------+" RESET "\n\n");
+
     printf("\n  Choose puzzle input method:\n");
 
-    printf("  (1) Enter my own puzzle\n");
+    printf("  " GREEN "(1)" RESET " Enter my own puzzle\n");
 
-    printf("  (2) Generate puzzle\n");
-    printf("  Choice (1 or 2): ");
-
-    scanf(" %c", &choice);
+    printf("  " YELLOW  "(2)" RESET " Generate puzzle\n");
+    do{
+            printf(VIOLET "  Choose(" RESET);
+            printf(GREEN "1" RESET);
+            printf(VIOLET "," RESET);
+            printf(YELLOW "2" RESET);
+            printf(VIOLET "): " RESET);
+            scanf(" %c", &choice);
+            if(choice>='3'){
+                printf(RED  "\n  Invaild choice!!!  **Put on your Glasses!!!\n\n" RESET);
+                count_in++;
+            }
+        } while(choice>='3');    
 
     if (choice == '1') {        
         while (!input_sudoku(puzzle));
@@ -428,12 +465,25 @@ int main() {
         int cells_to_remove;
         printf("\n  Choose difficulty level:\n");
 
-        printf("  (1) Easy\n");
-        printf("  (2) Medium\n");
-        printf("  (3) Hard\n");
+        printf("  " GREEN "(1)" RESET " Easy\n");
+        printf("  " YELLOW "(2)" RESET " Medium\n");
+        printf("  " RED "(3)" RESET " Hard\n");
 
-        printf("  Choice (1, 2 or 3): ");
-        scanf(" %c", &diff_choice);
+        
+        do{
+            printf(VIOLET "  Choose(" RESET);
+            printf(GREEN "1" RESET);
+            printf(VIOLET "," RESET);
+            printf(YELLOW "2" RESET);
+            printf(VIOLET "," RESET);
+            printf(RED "3" RESET);
+            printf(VIOLET "): " RESET);
+            scanf(" %c", &diff_choice);
+            if(diff_choice>='4'){
+                printf(RED  "\n  Invaild choice!!!  **Put on your Glasses!!!\n\n" RESET);
+                count_in++;
+            }
+        } while(diff_choice>='4');
 
 
 
@@ -480,12 +530,23 @@ int main() {
     print_difficulty(diff_level);
 
     // Taking input from user whether he wants to solve it or not
-    printf("  (1) Solve it manually\n");
-    printf("  (2) Auto-solve\n");
-    printf("  (n) Exit without solving\n");
-    printf("  Choose(1,2,n): ");
-
-    scanf(" %c", &choice);
+    printf("  " GREEN "(1)" RESET " Solve it manually\n");
+    printf("  " YELLOW "(2)" RESET " Auto-solve\n");
+    printf("  " RED "(n)" RESET " Exit without solving\n");
+    do{
+        printf(VIOLET "  Choose(" RESET);
+        printf(GREEN "1" RESET);
+        printf(VIOLET "," RESET);
+        printf(YELLOW "2" RESET);
+        printf(VIOLET "," RESET);
+        printf(RED "n" RESET);
+        printf(VIOLET "): " RESET);
+        scanf(" %c", &choice);
+        if(choice>='3' && choice!='n'){
+            printf(RED  "\n  Invaild choice!!!  **Put on your Glasses!!!\n\n" RESET);
+            count_in++;
+        }
+    } while(choice>='3' && choice!='n');
 
     //User wants to solve sudoku manually
     if (choice == '1') {
@@ -494,7 +555,7 @@ int main() {
 
     //If user wants to do auto-solve
     else if (choice == '2') {
-        printf("\nSolving..........\n");
+        printf("\n  Solving..........\n");
 
         // Printing the difficulty level while solving
         print_difficulty(diff_level);
@@ -506,13 +567,19 @@ int main() {
             }
         }
 
-        // Printing the solved Sudoku
-        draw_board("SOLVED");
+        // Printing the solved Sudoku in yellow colour 
+        draw_board("  SOLVED");
+        if(count_in!=0){
+            printf(VIOLET "  Now you can put off your Glasses.....Hehe.....\n" RESET);
+        }
+        printf(VIOLET "  Press Enter to Exit.....\n" RESET);
+        getchar();
+        getchar();
     }
     
     // Exiting the program if user don't want to solve the sudoku
     else {
-        printf("\nExiting without solving.........\n\n");
+        printf(BLUE "\nExiting without solving.........\n\n" RESET);
     }
 
     return 0;
